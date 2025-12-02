@@ -23,9 +23,33 @@ This specification defines the comprehensive security audit of Ekubo Protocol v2
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Critical Vulnerability Detection (Priority: P1) 🎯
+### User Story 1 - Known Issue Elimination (Priority: P1) 🎯 **[FILTER FIRST]**
 
-**Objective**: Identify and validate critical and high-severity vulnerabilities that could lead to direct loss of funds, insolvency violations, or privilege escalation.
+**Objective**: Create comprehensive checklist of all findings from Riley Holterhus and V12 AI audits, verify resolution status, and establish patterns to avoid re-reporting during analysis.
+
+**Why this priority**: Constitution Principle III mandates known issue verification. **This MUST happen FIRST** to avoid wasting time analyzing vulnerabilities that are already documented. Code4rena invalidates duplicate findings. Efficient auditing requires filtering known patterns before deep analysis.
+
+**Independent Test**: Can be tested by creating checklist of 15 Riley Holterhus findings + 2 V12 findings and documenting resolution status. Delivers immediate value by creating a "do not report" filter for subsequent user stories.
+
+**Acceptance Scenarios**:
+
+1. **Given** Riley Holterhus audit report with 15 findings, **When** creating comprehensive checklist, **Then** document each finding's ID, severity, description, affected files, and current resolution status
+
+2. **Given** Riley Holterhus Critical finding 3.1.1 (startPayments balance manipulation via balanceOf failure), **When** reviewing FlashAccountant.sol fix (PR 299), **Then** confirm fix prevents balanceOf() failure exploitation and mark as "RESOLVED - DO NOT REPORT"
+
+3. **Given** Riley Holterhus Critical finding 3.1.2 (setExtraData arbitrary storage writes), **When** reviewing Core.sol position management fix, **Then** verify storage writes are bounded correctly and mark resolution status
+
+4. **Given** V12 Low findings (self-transfer invariant, uncollected fee loss), **When** reviewing TokenWrapper.sol and Core.sol, **Then** confirm issue status and add to "do not report" filter
+
+5. **Given** publicly known issues from README.md, **When** creating exclusion patterns, **Then** document filter for compiler vulnerabilities, non-standard tokens, third-party extension freezing, and TWAMM price guarantees
+
+**Deliverable**: Known Issues Checklist (`specs/001-security-audit/known-issues-checklist.md`) created before Day 1 analysis begins.
+
+---
+
+### User Story 2 - Critical Vulnerability Detection (Priority: P1) 🎯
+
+**Objective**: Identify and validate novel critical and high-severity vulnerabilities that could lead to direct loss of funds, insolvency violations, or privilege escalation (excluding known issues from US1).
 
 **Why this priority**: Code4rena awards are primarily based on High/Medium findings. Critical vulnerabilities represent the highest impact to protocol security and user funds. Missing these represents audit failure.
 
@@ -33,9 +57,9 @@ This specification defines the comprehensive security audit of Ekubo Protocol v2
 
 **Acceptance Scenarios**:
 
-1. **Given** flash accounting logic in FlashAccountant.sol and FlashAccountantLib.sol, **When** analyzing reentrancy patterns and transient storage, **Then** identify any exploitable balance manipulation or gas limit attacks (per Riley Holterhus Critical finding 3.1.1)
+1. **Given** flash accounting logic in FlashAccountant.sol and FlashAccountantLib.sol AND known issues checklist from US1, **When** analyzing reentrancy patterns and transient storage, **Then** identify any NEW exploitable balance manipulation or gas limit attacks (excluding Riley Holterhus 3.1.1 if resolved)
 
-2. **Given** assembly blocks with storage operations, **When** verifying bit cleaning and storage layouts, **Then** detect any arbitrary storage write vulnerabilities or storage collisions (per Riley Holterhus Critical finding 3.1.2)
+2. **Given** assembly blocks with storage operations AND known issues checklist from US1, **When** verifying bit cleaning and storage layouts, **Then** detect any NEW arbitrary storage write vulnerabilities or storage collisions (excluding Riley Holterhus 3.1.2 if resolved)
 
 3. **Given** mathematical operations in exp2.sol, sqrtRatio.sol, delta.sol, ticks.sol, liquidity.sol, **When** testing for overflow/underflow and precision loss, **Then** identify any rounding errors that favor attackers over protocol
 
@@ -45,7 +69,7 @@ This specification defines the comprehensive security audit of Ekubo Protocol v2
 
 ---
 
-### User Story 2 - Assembly Security Verification (Priority: P1) 🎯
+### User Story 3 - Assembly Security Verification (Priority: P1) 🎯
 
 **Objective**: Systematically review all 294 assembly blocks for bit cleaning issues, unchecked operations, and storage collision risks.
 
@@ -67,29 +91,92 @@ This specification defines the comprehensive security audit of Ekubo Protocol v2
 
 ---
 
-### User Story 3 - CLZ Opcode Manual Verification (Priority: P1) 🎯
+### User Story 4 - CLZ Opcode Security Verification (Priority: P1) 🎯 **[OSAKA EVM CRITICAL]**
 
-**Objective**: Manually verify correctness of all CLZ (Count Leading Zeros) opcode usage in Osaka EVM-specific files, since static analysis tools don't support this experimental feature.
+**Objective**: Manually verify correctness and security of all CLZ (Count Leading Zeros) opcode usage in Osaka EVM-specific files, detecting all known vulnerability patterns from EIP-7939.
 
-**Why this priority**: Constitution Principle II requires special handling for CLZ files. These files control critical AMM tick/time logic. Failures could break core functionality. Standard tools (Aderyn, Slither) cannot validate.
+**Why this priority**: Constitution Principle II requires special handling for CLZ files. These files control critical AMM tick/time logic. CLZ has dangerous edge case (clz(0)=256) that creates HIGH-severity vulnerabilities. Standard tools (Aderyn, Slither) cannot validate Osaka EVM.
 
-**Independent Test**: Can be tested by manually reviewing 3 files (bitmap.sol, time.sol, ticks.sol) and verifying unit tests pass. Delivers value by ensuring Osaka EVM features work correctly.
+**Independent Test**: Can be tested by manually reviewing 3 files (bitmap.sol, time.sol, ticks.sol) against 5 CLZ security patterns and verifying unit tests pass. Delivers value by preventing CLZ-specific exploits.
 
 **Acceptance Scenarios**:
 
-1. **Given** src/types/bitmap.sol lines 55 and 71, **When** reviewing MSB/LSB calculations using CLZ, **Then** verify mathematical correctness against test vectors
+#### H-1: Subtraction Pattern Detection (HIGH severity - underflow)
 
-2. **Given** src/math/time.sol line 23, **When** reviewing time bucket MSB calculation, **Then** ensure epoch alignment logic is sound
+1. **Given** CLZ usage in bitmap.sol, time.sol, ticks.sol, **When** searching for patterns `255 - clz(x)` or `sub(255, clz(x))`, **Then** verify zero-check exists BEFORE subtraction to prevent underflow when clz(0)=256
 
-3. **Given** src/math/ticks.sol lines 115-118 (main CLZ usage), **When** analyzing tick log2 calculation, **Then** validate against Uniswap v3 equivalent and test edge cases (min/max ticks)
+**Vulnerable Pattern**:
+```solidity
+assembly { r := clz(x) }
+return 255 - r; // ❌ underflows when x=0
+```
 
-4. **Given** compiler version 0.8.31-pre.1, **When** executing test suite, **Then** confirm all CLZ-dependent tests pass with Osaka EVM
-
-5. **Given** static analysis workaround via scripts/safe-static-analysis.sh, **When** running with CLZ disabled, **Then** ensure analysis completes for 88/91 files
+**Safe Pattern**:
+```solidity
+require(x != 0);
+assembly { r := clz(x) }
+**Note**: This user story was MOVED TO US1 as a prerequisite filter operation. See US1 above.
 
 ---
 
-### User Story 4 - Known Issue Elimination (Priority: P1) 🎯
+### User Story 5 - Mathematical Correctness Analysis (Priority: P2)
+#### H-3: Unsafe Type Casting Detection (HIGH severity - silent overflow)
+
+3. **Given** CLZ results being cast, **When** searching for `uint8(clz(...))` or `int8(clz(...))`, **Then** verify cast target is uint16+ or zero-check exists to prevent silent wrap of 256→0
+
+**Vulnerable Pattern**:
+```solidity
+uint8 v = uint8(clz(x)); // ❌ clz(0)=256 wraps to 0
+```
+
+**Safe Pattern**:
+```solidity
+if (x == 0) revert();
+uint16 v = uint16(clz(x)); // ✅ or use uint16
+```
+
+#### L-1: Signed Integer Usage Detection (LOW severity - logic error)
+
+4. **Given** CLZ usage with signed types, **When** searching for `clz(int256)`, **Then** verify absolute value conversion or require(x >= 0) to prevent misleading results (negative numbers always have clz=0)
+
+**Vulnerable Pattern**:
+```solidity
+function badBitLength(int256 x) {
+    assembly { r := clz(x) }
+    return 256 - r; // ❌ returns 256 for ALL negative numbers
+}
+```
+
+**Safe Pattern**:
+```solidity
+require(x >= 0);
+uint256 ux = uint256(x);
+```
+
+#### L-2: Legacy Implementation Detection (LOW severity - optimization)
+
+5. **Given** all Solidity files in scope, **When** searching for legacy MSB/log2 implementations (Uniswap binary search, linear scans, EIP-7939 fallback tables), **Then** recommend replacement with native CLZ opcode for gas optimization
+
+**Legacy Patterns to Detect**:
+- Binary search: `if (x >= 2**128) { x >>= 128; r += 128; }`
+- Linear scan: `while ((x >>= 1) > 0) { r++; }`
+- Magic constants: `0x8421084210842108cc6318c6db6d54be`, `0xf8f9f9faf9fdfafb...`
+
+**Modern Replacement**:
+```solidity
+function mostSignificantBit(uint256 x) internal pure returns (uint256) {
+    require(x > 0);
+    uint256 r;
+    assembly { r := clz(x) }
+    return 255 - r;
+}
+```
+
+**Deliverable**: CLZ Security Analysis Report (`specs/001-security-audit/clz-security-analysis.md`) documenting all 5 pattern checks across 3 files.
+
+---
+
+### User Story 5 - Mathematical Correctness Analysis (Priority: P2)
 
 **Objective**: Verify all findings from Riley Holterhus and V12 AI audits are either resolved or acknowledged, and avoid re-reporting known issues.
 

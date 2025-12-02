@@ -178,28 +178,6 @@ function mostSignificantBit(uint256 x) internal pure returns (uint256) {
 
 ### User Story 5 - Mathematical Correctness Analysis (Priority: P2)
 
-**Objective**: Verify all findings from Riley Holterhus and V12 AI audits are either resolved or acknowledged, and avoid re-reporting known issues.
-
-**Why this priority**: Constitution Principle III mandates known issue verification. Code4rena invalidates duplicate findings. Wasted effort on known issues reduces novel vulnerability discovery time.
-
-**Independent Test**: Can be tested by creating checklist of 15 Riley Holterhus findings + 2 V12 findings and verifying each. Delivers value by ensuring audit efficiency.
-
-**Acceptance Scenarios**:
-
-1. **Given** Riley Holterhus Critical finding 3.1.1 (startPayments balance manipulation), **When** reviewing FlashAccountant.sol, **Then** confirm fix prevents balanceOf() failure exploitation
-
-2. **Given** Riley Holterhus Critical finding 3.1.2 (setExtraData arbitrary writes), **When** reviewing Core.sol position management, **Then** verify storage writes are bounded correctly
-
-3. **Given** V12 Low finding (self-transfer balance invariant), **When** reviewing TokenWrapper.sol, **Then** confirm issue status and avoid re-reporting
-
-4. **Given** V12 Low finding (uncollected fee loss), **When** reviewing Core.sol updatePosition(), **Then** confirm issue status and avoid re-reporting
-
-5. **Given** publicly known issues from README.md, **When** discovering similar patterns, **Then** filter out compiler vulnerabilities, non-standard tokens, third-party extension freezing, and TWAMM price guarantees
-
----
-
-### User Story 5 - Mathematical Correctness Analysis (Priority: P2)
-
 **Objective**: Verify correctness of complex mathematical operations prioritizing precision over optimization, with focus on rounding direction and edge cases.
 
 **Why this priority**: Constitution Principle V mandates math correctness over gas savings. AMM pricing errors compound across swaps. Single rounding error can drain pools.

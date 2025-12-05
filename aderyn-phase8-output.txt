@@ -1,0 +1,9 @@
+[0;34m╔═══════════════════════════════════════════════════════════╗[0m
+[0;34m║  Ekubo Protocol - Safe Static Analysis Runner            ║[0m
+[0;34m╚═══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[1/4] Checking dependencies...[0m
+[0;32m  ✓ Aderyn installed[0m
+[1;33m  ⚠ Slither not installed (install: pip3 install slither-analyzer)[0m
+
+[0;31mPlease install missing dependencies[0m

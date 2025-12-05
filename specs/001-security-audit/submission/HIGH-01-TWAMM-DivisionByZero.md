@@ -8,7 +8,11 @@ The TWAMM extension contains a critical division by zero vulnerability in the re
 
 ## Vulnerable Code
 **File**: `src/extensions/TWAMM.sol`  
-**Lines**: 519-523, 528-532
+**Lines**: 
+- https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/TWAMM.sol#L517-L525
+
+- https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/TWAMM.sol#L527-L535
+
 
 ```solidity
 if (rewardDelta0 < 0) {
@@ -51,7 +55,7 @@ The logic error stems from confusing the direction of the swap delta with the di
 2. User creates token0→token1 DCA order (saleRateToken0 > 0, saleRateToken1 = 0)
 3. Time passes, virtual orders need execution
 4. Anyone calls: beforeSwap() → lockAndExecuteVirtualOrders() → _executeVirtualOrdersFromWithinLock()
-5. At line 519: rewardDelta0 < 0 (received token0 from swap)
+5. At line 517: rewardDelta0 < 0 (received token0 from swap)
 6. At line 523: Division by saleRateToken1() = 0
 7. Transaction REVERTS
 8. Pool is BRICKED - no swaps, no position updates, no fee collection possible
@@ -59,9 +63,9 @@ The logic error stems from confusing the direction of the swap delta with the di
 
 ### Scenario 2: Permanent Pool Lock
 - All TWAMM hooks call `lockAndExecuteVirtualOrders()`:
-  - `beforeSwap()` (line 660)
-  - `beforeUpdatePosition()` (line 666)
-  - `beforeCollectFees()` (line 672)
+  - `beforeSwap()` (line 647)
+  - `beforeUpdatePosition()` (line 652)
+  - `beforeCollectFees()` (line 660)
 - Once division by zero occurs, ALL these operations are permanently blocked
 - Liquidity providers CANNOT withdraw
 - Active orders CANNOT be cancelled
@@ -122,9 +126,9 @@ if (rewardDelta1 < 0) {
 ```
 
 ## References
-- TWAMM Extension: `src/extensions/TWAMM.sol:519-532`
-- Virtual Order Execution: `src/extensions/TWAMM.sol:386-595`
-- Extension Hooks: `src/extensions/TWAMM.sol:660-672`
+- TWAMM Extension: https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/TWAMM.sol#L517-L535
+- Virtual Order Execution: https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/TWAMM.sol#L386-L592
+- Extension Hooks: https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/TWAMM.sol#L647-L665
 
 ## Tags
 `division-by-zero` `twamm` `high-severity` `pool-bricking` `fund-locking`

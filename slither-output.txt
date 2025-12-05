@@ -1,0 +1,84 @@
+'forge clean' running (wd: /Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo)
+'forge config --json' running
+'forge build --build-info --skip ./test/** ./script/** --force' running (wd: /Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo)
+Impossible to generate IR for TWAMM._executeVirtualOrdersFromWithinLock (src/extensions/TWAMM.sol#386-592):
+ 'NoneType' object has no attribute 'parameters'
+
+Failed to generate IR for TWAMMDataFetcher.getPoolState. Please open an issue https://github.com/crytic/slither/issues.
+TWAMMDataFetcher.getPoolState (src/lens/TWAMMDataFetcher.sol#64-116):
+ 	(sqrtRatio,tick,liquidity) = CORE.poolState(poolKey.toPoolId()).parse()
+	(lastVirtualOrderExecutionTime,saleRateToken0,saleRateToken1) = TWAMM_EXTENSION.poolState(poolKey.toPoolId()).parse()
+	lastTimeReal = uint64(block.timestamp - (uint32(block.timestamp) - lastVirtualOrderExecutionTime))
+	allValidTimes = getAllValidFutureTimes(lastTimeReal)
+	poolId = poolKey.toPoolId()
+	timeInfoSlots = new StorageSlot[](allValidTimes.length)
+	i = 0
+	i < timeInfoSlots.length
+	timeInfoSlots[i] = TWAMMStorageLayout.poolTimeInfosSlot(poolId,allValidTimes[i])
+	i ++
+	(success,result) = address(TWAMM_EXTENSION).staticcall(abi.encodePacked(IExposedStorage.sload.selector,timeInfoSlots))
+	assert(bool)(success)
+	countNonZero = 0
+	saleRateDeltas = new TimeSaleRateInfo[](timeInfoSlots.length)
+	i_scope_0 = 0
+	i_scope_0 < allValidTimes.length
+	timeInfo = mload(uint256)(result + i + 1 * 32)
+	(numOrders,saleRateDeltaToken0,saleRateDeltaToken1) = timeInfo.parse()
+	numOrders != 0
+	saleRateDeltas[countNonZero ++] = TimeSaleRateInfo(allValidTimes[i_scope_0],saleRateDeltaToken0,saleRateDeltaToken1)
+	i_scope_0 ++
+	mstore(uint256,uint256)(saleRateDeltas,countNonZero)
+	state = PoolState({sqrtRatio:sqrtRatio,tick:tick,liquidity:liquidity,lastVirtualOrderExecutionTime:lastTimeReal,saleRateToken0:saleRateToken0,saleRateToken1:saleRateToken1,saleRateDeltas:saleRateDeltas})
+	state
+Traceback (most recent call last):
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/bin/slither", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/__main__.py", line 776, in main
+    main_impl(all_detector_classes=detectors, all_printer_classes=printers)
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/__main__.py", line 882, in main_impl
+    ) = process_all(filename, args, detector_classes, printer_classes)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/__main__.py", line 107, in process_all
+    ) = process_single(compilation, args, detector_classes, printer_classes)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/__main__.py", line 80, in process_single
+    slither = Slither(target, ast_format=ast, **vars(args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/slither.py", line 202, in __init__
+    self._init_parsing_and_analyses(kwargs.get("skip_analyze", False))
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/slither.py", line 221, in _init_parsing_and_analyses
+    raise e
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/slither.py", line 217, in _init_parsing_and_analyses
+    parser.analyze_contracts()
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/solc_parsing/slither_compilation_unit_solc.py", line 593, in analyze_contracts
+    self._convert_to_slithir()
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/solc_parsing/slither_compilation_unit_solc.py", line 828, in _convert_to_slithir
+    raise e
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/solc_parsing/slither_compilation_unit_solc.py", line 813, in _convert_to_slithir
+    func.generate_slithir_and_analyze()
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/core/declarations/function.py", line 1878, in generate_slithir_and_analyze
+    node.slithir_generation()
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/core/cfg/node.py", line 706, in slithir_generation
+    self._irs = convert_expression(expression, self)  # type:ignore
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/slithir/convert.py", line 114, in convert_expression
+    visitor = ExpressionToSlithIR(expression, node)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/visitors/slithir/expression_to_slithir.py", line 174, in __init__
+    self._visit_expression(self.expression)
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/visitors/expression/expression.py", line 76, in _visit_expression
+    visitor(expression)
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/visitors/expression/expression.py", line 84, in _visit_assignement_operation
+    self._visit_expression(expression.expression_right)
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/visitors/expression/expression.py", line 78, in _visit_expression
+    self._post_visit(expression)
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/visitors/expression/expression.py", line 258, in _post_visit
+    self._post_call_expression(expression)
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/visitors/slithir/expression_to_slithir.py", line 439, in _post_call_expression
+    message_call = TmpCall(
+                   ^^^^^^^^
+  File "/Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/ekubo/lib/python3.12/site-packages/slither/slithir/tmp_operations/tmp_call.py", line 37, in __init__
+    assert isinstance(
+           ^^^^^^^^^^^
+AssertionError

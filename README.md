@@ -25,7 +25,7 @@
 
 [V12](https://v12.zellic.io/) is [Zellic](https://zellic.io)'s in-house AI auditing tool. It is the only autonomous Solidity auditor that [reliably finds Highs and Criticals](https://www.zellic.io/blog/introducing-v12/). All issues found by V12 will be judged as out of scope and ineligible for awards.
 
-[V12 findings can be viewed here.](https://github.com/code-423n4/2025-11-ekubo/blob/main/2025-11-ekubo_V12.md)
+[V12 findings can be viewed here.](2025-11-ekubo_V12.md)
 
 ## Publicly known issues
 
@@ -69,10 +69,9 @@ Ekubo Protocol delivers the best pricing using super-concentrated liquidity, a s
 
 - **Previous audits:**  
   - [Current Ethereum Version Audits](https://docs.ekubo.org/integration-guides/reference/audits#ethereum)
-  - [Riley Holterhus Audit Report](https://github.com/code-423n4/2025-11-ekubo/blob/main/audits/Ekubo-Riley-Holterhus-Audit.pdf)
+  - [Riley Holterhus Audit Report](audits/Ekubo-Riley-Holterhus-Audit.md)
 - **Documentation:** https://docs.ekubo.org/
 - **Website:** https://ekubo.org/
-- **X/Twitter:** https://x.com/EkuboProtocol
 
 # Scope
 
@@ -81,102 +80,102 @@ Ekubo Protocol delivers the best pricing using super-concentrated liquidity, a s
 
 | File   | nSLOC |
 | ------ | ----- |
-|[src/Core.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/Core.sol)| 598 |
-|[src/Incentives.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/Incentives.sol)| 79 |
-|[src/MEVCaptureRouter.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/MEVCaptureRouter.sol)| 30 |
-|[src/Orders.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/Orders.sol)| 104 |
-|[src/Positions.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/Positions.sol)| 28 |
-|[src/PositionsOwner.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/PositionsOwner.sol)| 37 |
-|[src/RevenueBuybacks.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/RevenueBuybacks.sol)| 100 |
-|[src/Router.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/Router.sol)| 256 |
-|[src/TokenWrapper.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/TokenWrapper.sol)| 109 |
-|[src/TokenWrapperFactory.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/TokenWrapperFactory.sol)| 17 |
-|[src/base/BaseExtension.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/BaseExtension.sol)| 44 |
-|[src/base/BaseForwardee.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/BaseForwardee.sol)| 17 |
-|[src/base/BaseLocker.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/BaseLocker.sol)| 50 |
-|[src/base/BaseNonfungibleToken.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/BaseNonfungibleToken.sol)| 69 |
-|[src/base/BasePositions.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/BasePositions.sol)| 184 |
-|[src/base/ExposedStorage.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/ExposedStorage.sol)| 16 |
-|[src/base/FlashAccountant.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/FlashAccountant.sol)| 232 |
-|[src/base/PayableMulticallable.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/PayableMulticallable.sol)| 13 |
-|[src/base/UsesCore.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/base/UsesCore.sol)| 13 |
-|[src/extensions/MEVCapture.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/extensions/MEVCapture.sol)| 189 |
-|[src/extensions/Oracle.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/extensions/Oracle.sol)| 271 |
-|[src/extensions/TWAMM.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/extensions/TWAMM.sol)| 464 |
-|[src/interfaces/IBaseNonfungibleToken.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IBaseNonfungibleToken.sol)| 3 |
-|[src/interfaces/ICore.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/ICore.sol)| 39 |
-|[src/interfaces/IExposedStorage.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IExposedStorage.sol)| 3 |
-|[src/interfaces/IFlashAccountant.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IFlashAccountant.sol)| 11 |
-|[src/interfaces/IIncentives.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IIncentives.sol)| 12 |
-|[src/interfaces/IOrders.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IOrders.sol)| 7 |
-|[src/interfaces/IPositions.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IPositions.sol)| 9 |
-|[src/interfaces/IRevenueBuybacks.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/IRevenueBuybacks.sol)| 10 |
-|[src/interfaces/extensions/IMEVCapture.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/extensions/IMEVCapture.sol)| 10 |
-|[src/interfaces/extensions/IOracle.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/extensions/IOracle.sol)| 16 |
-|[src/interfaces/extensions/ITWAMM.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/interfaces/extensions/ITWAMM.sol)| 18 |
-|[src/lens/CoreDataFetcher.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/CoreDataFetcher.sol)| 33 |
-|[src/lens/ERC7726.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/ERC7726.sol)| 73 |
-|[src/lens/IncentivesDataFetcher.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/IncentivesDataFetcher.sol)| 89 |
-|[src/lens/PriceFetcher.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/PriceFetcher.sol)| 159 |
-|[src/lens/QuoteDataFetcher.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/QuoteDataFetcher.sol)| 116 |
-|[src/lens/TWAMMDataFetcher.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/TWAMMDataFetcher.sol)| 98 |
-|[src/lens/TokenDataFetcher.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/lens/TokenDataFetcher.sol)| 64 |
-|[src/libraries/CoreLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/CoreLib.sol)| 62 |
-|[src/libraries/CoreStorageLayout.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/CoreStorageLayout.sol)| 65 |
-|[src/libraries/ExposedStorageLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/ExposedStorageLib.sol)| 57 |
-|[src/libraries/ExtensionCallPointsLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/ExtensionCallPointsLib.sol)| 188 |
-|[src/libraries/FlashAccountantLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/FlashAccountantLib.sol)| 152 |
-|[src/libraries/IncentivesLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/IncentivesLib.sol)| 47 |
-|[src/libraries/OracleLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/OracleLib.sol)| 34 |
-|[src/libraries/RevenueBuybacksLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/RevenueBuybacksLib.sol)| 16 |
-|[src/libraries/TWAMMLib.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/TWAMMLib.sol)| 87 |
-|[src/libraries/TWAMMStorageLayout.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/TWAMMStorageLayout.sol)| 44 |
-|[src/libraries/TimeDescriptor.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/libraries/TimeDescriptor.sol)| 35 |
-|[src/math/constants.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/constants.sol)| 6 |
-|[src/math/delta.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/delta.sol)| 85 |
-|[src/math/exp2.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/exp2.sol)| 200 |
-|[src/math/fee.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/fee.sol)| 18 |
-|[src/math/isPriceIncreasing.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/isPriceIncreasing.sol)| 6 |
-|[src/math/liquidity.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/liquidity.sol)| 76 |
-|[src/math/sqrtRatio.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/sqrtRatio.sol)| 69 |
-|[src/math/tickBitmap.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/tickBitmap.sol)| 73 |
-|[src/math/ticks.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/ticks.sol)| 97 |
-|[src/math/time.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/time.sol)| 41 |
-|[src/math/timeBitmap.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/timeBitmap.sol)| 50 |
-|[src/math/twamm.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/math/twamm.sol)| 83 |
-|[src/types/bitmap.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/bitmap.sol)| 27 |
-|[src/types/buybacksState.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/buybacksState.sol)| 69 |
-|[src/types/callPoints.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/callPoints.sol)| 60 |
-|[src/types/claimKey.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/claimKey.sol)| 12 |
-|[src/types/counts.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/counts.sol)| 31 |
-|[src/types/dropKey.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/dropKey.sol)| 12 |
-|[src/types/dropState.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/dropState.sol)| 28 |
-|[src/types/feesPerLiquidity.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/feesPerLiquidity.sol)| 18 |
-|[src/types/locker.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/locker.sol)| 19 |
-|[src/types/mevCapturePoolState.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/mevCapturePoolState.sol)| 18 |
-|[src/types/observation.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/observation.sol)| 18 |
-|[src/types/orderConfig.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/orderConfig.sol)| 31 |
-|[src/types/orderId.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/orderId.sol)| 2 |
-|[src/types/orderKey.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/orderKey.sol)| 34 |
-|[src/types/orderState.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/orderState.sol)| 33 |
-|[src/types/poolBalanceUpdate.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/poolBalanceUpdate.sol)| 18 |
-|[src/types/poolConfig.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/poolConfig.sol)| 114 |
-|[src/types/poolId.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/poolId.sol)| 2 |
-|[src/types/poolKey.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/poolKey.sol)| 19 |
-|[src/types/poolState.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/poolState.sol)| 36 |
-|[src/types/position.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/position.sol)| 24 |
-|[src/types/positionId.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/positionId.sol)| 40 |
-|[src/types/snapshot.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/snapshot.sol)| 29 |
-|[src/types/sqrtRatio.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/sqrtRatio.sol)| 104 |
-|[src/types/storageSlot.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/storageSlot.sol)| 36 |
-|[src/types/swapParameters.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/swapParameters.sol)| 64 |
-|[src/types/tickInfo.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/tickInfo.sol)| 24 |
-|[src/types/timeInfo.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/timeInfo.sol)| 36 |
-|[src/types/twammPoolState.sol](https://github.com/code-423n4/2025-11-ekubo/blob/main/src/types/twammPoolState.sol)| 44 |
+|[src/Core.sol](src/Core.sol)| 598 |
+|[src/Incentives.sol](src/Incentives.sol)| 79 |
+|[src/MEVCaptureRouter.sol](src/MEVCaptureRouter.sol)| 30 |
+|[src/Orders.sol](src/Orders.sol)| 104 |
+|[src/Positions.sol](src/Positions.sol)| 28 |
+|[src/PositionsOwner.sol](src/PositionsOwner.sol)| 37 |
+|[src/RevenueBuybacks.sol](src/RevenueBuybacks.sol)| 100 |
+|[src/Router.sol](src/Router.sol)| 256 |
+|[src/TokenWrapper.sol](src/TokenWrapper.sol)| 109 |
+|[src/TokenWrapperFactory.sol](src/TokenWrapperFactory.sol)| 17 |
+|[src/base/BaseExtension.sol](src/base/BaseExtension.sol)| 44 |
+|[src/base/BaseForwardee.sol](src/base/BaseForwardee.sol)| 17 |
+|[src/base/BaseLocker.sol](src/base/BaseLocker.sol)| 50 |
+|[src/base/BaseNonfungibleToken.sol](src/base/BaseNonfungibleToken.sol)| 69 |
+|[src/base/BasePositions.sol](src/base/BasePositions.sol)| 184 |
+|[src/base/ExposedStorage.sol](src/base/ExposedStorage.sol)| 16 |
+|[src/base/FlashAccountant.sol](src/base/FlashAccountant.sol)| 232 |
+|[src/base/PayableMulticallable.sol](src/base/PayableMulticallable.sol)| 13 |
+|[src/base/UsesCore.sol](src/base/UsesCore.sol)| 13 |
+|[src/extensions/MEVCapture.sol](src/extensions/MEVCapture.sol)| 189 |
+|[src/extensions/Oracle.sol](src/extensions/Oracle.sol)| 271 |
+|[src/extensions/TWAMM.sol](src/extensions/TWAMM.sol)| 464 |
+|[src/interfaces/IBaseNonfungibleToken.sol](src/interfaces/IBaseNonfungibleToken.sol)| 3 |
+|[src/interfaces/ICore.sol](src/interfaces/ICore.sol)| 39 |
+|[src/interfaces/IExposedStorage.sol](src/interfaces/IExposedStorage.sol)| 3 |
+|[src/interfaces/IFlashAccountant.sol](src/interfaces/IFlashAccountant.sol)| 11 |
+|[src/interfaces/IIncentives.sol](src/interfaces/IIncentives.sol)| 12 |
+|[src/interfaces/IOrders.sol](src/interfaces/IOrders.sol)| 7 |
+|[src/interfaces/IPositions.sol](src/interfaces/IPositions.sol)| 9 |
+|[src/interfaces/IRevenueBuybacks.sol](src/interfaces/IRevenueBuybacks.sol)| 10 |
+|[src/interfaces/extensions/IMEVCapture.sol](src/interfaces/extensions/IMEVCapture.sol)| 10 |
+|[src/interfaces/extensions/IOracle.sol](src/interfaces/extensions/IOracle.sol)| 16 |
+|[src/interfaces/extensions/ITWAMM.sol](src/interfaces/extensions/ITWAMM.sol)| 18 |
+|[src/lens/CoreDataFetcher.sol](src/lens/CoreDataFetcher.sol)| 33 |
+|[src/lens/ERC7726.sol](src/lens/ERC7726.sol)| 73 |
+|[src/lens/IncentivesDataFetcher.sol](src/lens/IncentivesDataFetcher.sol)| 89 |
+|[src/lens/PriceFetcher.sol](src/lens/PriceFetcher.sol)| 159 |
+|[src/lens/QuoteDataFetcher.sol](src/lens/QuoteDataFetcher.sol)| 116 |
+|[src/lens/TWAMMDataFetcher.sol](src/lens/TWAMMDataFetcher.sol)| 98 |
+|[src/lens/TokenDataFetcher.sol](src/lens/TokenDataFetcher.sol)| 64 |
+|[src/libraries/CoreLib.sol](src/libraries/CoreLib.sol)| 62 |
+|[src/libraries/CoreStorageLayout.sol](src/libraries/CoreStorageLayout.sol)| 65 |
+|[src/libraries/ExposedStorageLib.sol](src/libraries/ExposedStorageLib.sol)| 57 |
+|[src/libraries/ExtensionCallPointsLib.sol](src/libraries/ExtensionCallPointsLib.sol)| 188 |
+|[src/libraries/FlashAccountantLib.sol](src/libraries/FlashAccountantLib.sol)| 152 |
+|[src/libraries/IncentivesLib.sol](src/libraries/IncentivesLib.sol)| 47 |
+|[src/libraries/OracleLib.sol](src/libraries/OracleLib.sol)| 34 |
+|[src/libraries/RevenueBuybacksLib.sol](src/libraries/RevenueBuybacksLib.sol)| 16 |
+|[src/libraries/TWAMMLib.sol](src/libraries/TWAMMLib.sol)| 87 |
+|[src/libraries/TWAMMStorageLayout.sol](src/libraries/TWAMMStorageLayout.sol)| 44 |
+|[src/libraries/TimeDescriptor.sol](src/libraries/TimeDescriptor.sol)| 35 |
+|[src/math/constants.sol](src/math/constants.sol)| 6 |
+|[src/math/delta.sol](src/math/delta.sol)| 85 |
+|[src/math/exp2.sol](src/math/exp2.sol)| 200 |
+|[src/math/fee.sol](src/math/fee.sol)| 18 |
+|[src/math/isPriceIncreasing.sol](src/math/isPriceIncreasing.sol)| 6 |
+|[src/math/liquidity.sol](src/math/liquidity.sol)| 76 |
+|[src/math/sqrtRatio.sol](src/math/sqrtRatio.sol)| 69 |
+|[src/math/tickBitmap.sol](src/math/tickBitmap.sol)| 73 |
+|[src/math/ticks.sol](src/math/ticks.sol)| 97 |
+|[src/math/time.sol](src/math/time.sol)| 41 |
+|[src/math/timeBitmap.sol](src/math/timeBitmap.sol)| 50 |
+|[src/math/twamm.sol](src/math/twamm.sol)| 83 |
+|[src/types/bitmap.sol](src/types/bitmap.sol)| 27 |
+|[src/types/buybacksState.sol](src/types/buybacksState.sol)| 69 |
+|[src/types/callPoints.sol](src/types/callPoints.sol)| 60 |
+|[src/types/claimKey.sol](src/types/claimKey.sol)| 12 |
+|[src/types/counts.sol](src/types/counts.sol)| 31 |
+|[src/types/dropKey.sol](src/types/dropKey.sol)| 12 |
+|[src/types/dropState.sol](src/types/dropState.sol)| 28 |
+|[src/types/feesPerLiquidity.sol](src/types/feesPerLiquidity.sol)| 18 |
+|[src/types/locker.sol](src/types/locker.sol)| 19 |
+|[src/types/mevCapturePoolState.sol](src/types/mevCapturePoolState.sol)| 18 |
+|[src/types/observation.sol](src/types/observation.sol)| 18 |
+|[src/types/orderConfig.sol](src/types/orderConfig.sol)| 31 |
+|[src/types/orderId.sol](src/types/orderId.sol)| 2 |
+|[src/types/orderKey.sol](src/types/orderKey.sol)| 34 |
+|[src/types/orderState.sol](src/types/orderState.sol)| 33 |
+|[src/types/poolBalanceUpdate.sol](src/types/poolBalanceUpdate.sol)| 18 |
+|[src/types/poolConfig.sol](src/types/poolConfig.sol)| 114 |
+|[src/types/poolId.sol](src/types/poolId.sol)| 2 |
+|[src/types/poolKey.sol](src/types/poolKey.sol)| 19 |
+|[src/types/poolState.sol](src/types/poolState.sol)| 36 |
+|[src/types/position.sol](src/types/position.sol)| 24 |
+|[src/types/positionId.sol](src/types/positionId.sol)| 40 |
+|[src/types/snapshot.sol](src/types/snapshot.sol)| 29 |
+|[src/types/sqrtRatio.sol](src/types/sqrtRatio.sol)| 104 |
+|[src/types/storageSlot.sol](src/types/storageSlot.sol)| 36 |
+|[src/types/swapParameters.sol](src/types/swapParameters.sol)| 64 |
+|[src/types/tickInfo.sol](src/types/tickInfo.sol)| 24 |
+|[src/types/timeInfo.sol](src/types/timeInfo.sol)| 36 |
+|[src/types/twammPoolState.sol](src/types/twammPoolState.sol)| 44 |
 |**Totals** | **6283** |
 
 
-*For a machine-readable version, see [scope.txt](https://github.com/code-423n4/2025-11-ekubo/blob/main/scope.txt)*
+*For a machine-readable version, see [scope.txt](scope.txt)*
 
 ### Files out of scope
 
@@ -185,7 +184,7 @@ Ekubo Protocol delivers the best pricing using super-concentrated liquidity, a s
 | [test/\*\*.\*\*](https://github.com/code-423n4/2025-11-ekubo/tree/main/test) |
 | Totals: 68 |
 
-*For a machine-readable version, see [out_of_scope.txt](https://github.com/code-423n4/2025-11-ekubo/blob/main/out_of_scope.txt)*
+*For a machine-readable version, see [out_of_scope.txt](out_of_scope.txt)*
 
 # Additional context
 
@@ -233,7 +232,7 @@ To achieve this, one should head to the folder where `solc` versions are install
 
 - Default Location: `~/.svm`
 - Linux `~/.local/share/svm`
-- macOS: `~/Library/Application Support/svm`
+- macOS: `~/Library/"Application Support"/svm`
 - Windows Subsystem for Linux: `%APPDATA%\Roaming\svm`
 
 A folder named `0.8.31` should be created within and the pre-release binary of your architecture should be placed inside it aptly named `solc-0.8.31` without any extension.

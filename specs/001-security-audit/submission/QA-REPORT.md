@@ -25,118 +25,19 @@ This Quality Assurance (QA) report documents LOW severity findings and Gas optim
 
 # LOW Severity Findings
 
-## [L-01] TokenWrapper Self-Transfer Invariant Violation
-
-**Severity**: LOW  
-**File**: `src/TokenWrapper.sol`  
-**Lines**: 78-86
-
-### Description
-
-The `TokenWrapper.wrap()` function allows a user to wrap tokens and send them to themselves as the recipient. When `msg.sender == recipient` and the user already holds wrapped tokens, the ERC20 transfer optimization in Solady's ERC20 implementation skips the actual transfer. This causes the protocol's accounting invariant `totalWrapped == totalSupply` to be violated, as `totalWrapped` increases without a corresponding token transfer.
-
-### Vulnerable Code
-
-```solidity
-function wrap(address recipient, uint128 amount) public returns (bool) {
-    totalWrapped += amount;
-    SafeTransferLib.safeTransferFrom(token, msg.sender, address(this), amount);
-    _mint(recipient, amount);  // ❌ If recipient == msg.sender, Solady skips transfer
-    return true;
-}
-```
-
-**Solady ERC20 Optimization** (from lib/solady/src/tokens/ERC20.sol):
-```solidity
-function _transfer(address from, address to, uint256 amount) internal virtual {
-    assembly ("memory-safe") {
-        // Skip transfer if from == to (self-transfer optimization)
-        if iszero(eq(from, to)) {
-            // ... actual transfer logic
-        }
-    }
-}
-```
-
-### Impact
-
-- **Accounting Mismatch**: `totalWrapped` can exceed `totalSupply`
-- **Invariant Violation**: The core invariant `totalWrapped() == totalSupply()` is broken
-- **Loss of Funds**: Users who wrap to themselves lose the underlying tokens (burned via `safeTransferFrom`) without receiving wrapped tokens
-- **Severity**: LOW - Requires user error (wrapping to self), but leads to permanent fund loss
-
-### Proof of Concept
-
-```solidity
-function test_SelfTransferInvariantViolation() public {
-    // User has 1000 underlying tokens
-    token.mint(alice, 1000);
-    
-    vm.startPrank(alice);
-    token.approve(address(wrapper), 1000);
-    
-    // Alice wraps 100 to herself (already holds 50 wrapped)
-    wrapper.transfer(alice, 50); // Alice now has 50 wrapped tokens
-    wrapper.wrap(alice, 100);    // Self-transfer: wrap 100 to self
-    
-    // Expected: alice has 150 wrapped tokens, totalWrapped = 150
-    // Actual: alice has 50 wrapped tokens (transfer skipped!), totalWrapped = 150
-    assertEq(wrapper.balanceOf(alice), 50);  // ❌ Should be 150
-    assertEq(wrapper.totalWrapped(), 150);   // ✅ Correct
-    assertEq(wrapper.totalSupply(), 50);     // ❌ Should be 150
-    
-    // Invariant broken: totalWrapped != totalSupply
-    assertEq(wrapper.totalWrapped(), wrapper.totalSupply()); // FAILS
-}
-```
-
-### Recommended Mitigation
-
-**Option 1**: Prevent self-wrapping (Simplest)
-```solidity
-function wrap(address recipient, uint128 amount) public returns (bool) {
-    if (recipient == msg.sender) revert CannotWrapToSelf();
-    totalWrapped += amount;
-    SafeTransferLib.safeTransferFrom(token, msg.sender, address(this), amount);
-    _mint(recipient, amount);
-    return true;
-}
-```
-
-**Option 2**: Use `_mint` + manual balance update for self-transfers
-```solidity
-function wrap(address recipient, uint128 amount) public returns (bool) {
-    totalWrapped += amount;
-    SafeTransferLib.safeTransferFrom(token, msg.sender, address(this), amount);
-    
-    if (recipient == msg.sender) {
-        // Bypass _transfer optimization by directly updating balance
-        _balances[recipient] += amount;
-        _totalSupply += amount;
-        emit Transfer(address(0), recipient, amount);
-    } else {
-        _mint(recipient, amount);
-    }
-    return true;
-}
-```
-
-**Rationale**: Option 1 is cleaner and safer. Self-wrapping provides no economic benefit and introduces accounting complexity.
-
----
-
-## [L-02] Uncollected Fee Loss on Full Withdrawal
+## [L-01] Uncollected Fee Loss on Full Withdrawal
 
 **Severity**: LOW  
 **File**: `src/base/BasePositions.sol`  
-**Lines**: 245-290
+**Function**: `withdraw()` (lines 120-131), implemented in `handleLockData()` (lines 265-332)
 
 ### Description
 
-When a liquidity provider withdraws their entire position (100% of liquidity), any uncollected fees accrued between the last fee collection and the withdrawal are permanently lost. The `withdraw()` function correctly updates position fees before withdrawal, but if the user has never called `collectFees()`, these fees remain unclaimed and become unrecoverable after the position is deleted.
+When a liquidity provider withdraws their entire position (100% of liquidity) with `withFees=false`, any fees accrued on that position are **permanently lost**. The protocol's design processes fee collection before liquidity withdrawal (lines 283-300), but when `withFees=false`, fees remain uncollected. Since the Core contract doesn't track positions after liquidity reaches zero, these fees become unrecoverable.
 
-### Vulnerable Code
+### Vulnerable Code Flow
 
+**User-facing function** (lines 120-131):
 ```solidity
 function withdraw(
     uint256 id,
@@ -145,109 +46,152 @@ function withdraw(
     int32 tickUpper,
     uint128 liquidity,
     address recipient,
-    bool collectFees
-) public onlyApprovedOrSelf(id) returns (uint128 amount0, uint128 amount1) {
-    // ... position validation ...
-    
-    PoolBalanceUpdate balanceUpdate = CORE.updatePosition(
-        poolKey, positionId, -int128(liquidity), msg.sender
+    bool withFees  // ❌ User can set to false
+) public payable authorizedForNft(id) returns (uint128 amount0, uint128 amount1) {
+    (amount0, amount1) = abi.decode(
+        lock(abi.encode(CALL_TYPE_WITHDRAW, id, poolKey, tickLower, tickUpper, liquidity, recipient, withFees)),
+        (uint128, uint128)
     );
-    
-    // ❌ If collectFees = false, fees are lost when liquidity = 100%
-    if (collectFees) {
-        Position memory p = _loadPosition(id, poolKey, positionId);
-        (fees0, fees1) = _collectFees(id, poolKey, positionId, p, recipient);
-    }
-    
-    // Position deleted if liquidity reaches 0
-    if (newLiquidity == 0) {
-        _deletePosition(id, poolKey, positionId);  // ❌ Uncollected fees lost!
-    }
 }
 ```
 
-### Impact
+**Internal implementation** (lines 265-332):
+```solidity
+} else if (callType == CALL_TYPE_WITHDRAW) {
+    // ... decode parameters ...
+    
+    uint128 amount0;
+    uint128 amount1;
+    
+    // Fee collection is conditional (lines 283-300)
+    if (withFees) {
+        (amount0, amount1) = CORE.collectFees(
+            poolKey,
+            createPositionId({_salt: bytes24(uint192(id)), _tickLower: tickLower, _tickUpper: tickUpper})
+        );
+        // ... fee processing ...
+    }
+    // ❌ If withFees=false, fees are NOT collected
+    
+    // Liquidity withdrawal (lines 302-327)
+    if (liquidity != 0) {
+        PoolBalanceUpdate balanceUpdate = CORE.updatePosition(
+            poolKey,
+            createPositionId({...}),
+            -int128(liquidity)  // Withdraw liquidity
+        );
+        // ... process withdrawal ...
+    }
+    // ❌ After full withdrawal, position is deleted in Core
+    // ❌ Uncollected fees are permanently lost
+}
+```
 
-- **Permanent Fee Loss**: Users lose uncollected fees when fully withdrawing
-- **Economic Loss**: Amounts can be significant for high-fee pools or long-held positions
-- **User Experience**: Unexpected behavior - users assume `collectFees=false` means "collect fees later", not "forfeit fees"
-- **Severity**: LOW - User can avoid loss by setting `collectFees=true`, but UX is poor
+### Impact Analysis
+
+**Economic Impact**:
+- **Fund Loss**: Users lose uncollected fees when fully withdrawing with `withFees=false`
+- **Loss Magnitude**: Can be significant for:
+  - High-fee pools (e.g., volatile pairs with 1% fee)
+  - Long-held positions (fees accumulate over time)
+  - High-volume pools (more swaps = more fees)
+
+**User Experience Issues**:
+1. **Non-obvious behavior**: Parameter name `withFees` doesn't clearly indicate "collect now or lose forever"
+2. **No warning**: No revert or event to warn users of impending fee loss
+3. **Silent failure**: Fees are lost without any on-chain indication
+4. **Irreversible**: Once position is deleted, fees cannot be recovered
+
+**Severity Justification**:
+- **Not MEDIUM**: User can avoid loss by using `withFees=true` (mitigating factor)
+- **Not INFORMATIONAL**: Actual fund loss occurs (not just inefficiency)
+- **LOW severity**: Conditional on user action, but consequences are permanent fund loss
 
 ### Proof of Concept
 
+See: `test/POC_Low_02_UncollectedFeeLoss.t.sol`
+
 ```solidity
-function test_FullWithdrawalFeeLoss() public {
-    // Alice provides liquidity and accrues 100 units of fees
+function test_UncollectedFeeLossOnFullRemoval() public {
+    // Setup: Alice provides liquidity and accrues fees
     uint256 id = positions.mint(alice);
     
     vm.startPrank(alice);
-    (, uint128 liquidity) = positions.deposit(id, poolKey, -100, 100, 1000, 1000, 0);
+    (, uint128 liquidity) = positions.deposit(
+        id, poolKey, -100, 100, 1000 ether, 1000 ether, 0
+    );
     
-    // Generate swap fees
-    token0.approve(address(router), 10000);
-    router.swap(poolKey, false, 5000, 0, 0); // Generates ~100 fee units
+    // Generate 100 units of fees via swaps
+    generateSwapFees(poolKey, 100 ether);
     
     // Alice withdraws 100% liquidity WITHOUT collecting fees
-    (uint128 amt0, uint128 amt1, uint128 fee0, uint128 fee1) = 
-        positions.withdraw(id, poolKey, -100, 100, liquidity, alice, false);
+    (uint128 amt0, uint128 amt1) = positions.withdraw(
+        id, poolKey, -100, 100, 
+        liquidity,  // Full withdrawal
+        alice, 
+        false       // withFees = false ❌
+    );
     
-    // Position is deleted, fees are lost
-    assertEq(fee0, 0); // No fees collected
-    assertEq(fee1, 0);
+    // Fees were NOT collected
+    assertEq(amt0, liquidityAmount0); // Only principal returned
+    assertEq(amt1, liquidityAmount1);
+    // ~100 ether in fees LOST
     
-    // Try to collect fees later - FAILS (position deleted)
-    vm.expectRevert();
+    // Position is deleted - cannot collect fees later
+    vm.expectRevert(); // Core reverts on deleted position
     positions.collectFees(id, poolKey, -100, 100, alice);
-    
-    // Alice lost ~100 fee units permanently
 }
+```
+
+**Running the PoC**:
+```bash
+forge test --match-contract POC_Low_02 -vv
 ```
 
 ### Recommended Mitigation
 
-**Option 1**: Force fee collection on full withdrawal (Safest)
+**Option 1: Force fee collection on full withdrawal** (Safest)
 ```solidity
-function withdraw(...) public returns (...) {
-    // ... existing code ...
+} else if (callType == CALL_TYPE_WITHDRAW) {
+    // ... existing decode ...
     
-    // Force fee collection if withdrawing 100% liquidity
-    bool mustCollectFees = collectFees || (newLiquidity == 0);
+    // Force fee collection if withdrawing entire position
+    bool mustCollectFees = withFees || (liquidity == totalLiquidity);
     
     if (mustCollectFees) {
-        Position memory p = _loadPosition(id, poolKey, positionId);
-        (fees0, fees1) = _collectFees(id, poolKey, positionId, p, recipient);
+        (amount0, amount1) = CORE.collectFees(poolKey, positionId);
+        // ... process fees ...
     }
     
-    if (newLiquidity == 0) {
-        _deletePosition(id, poolKey, positionId);
+    if (liquidity != 0) {
+        // ... withdraw liquidity ...
     }
 }
 ```
 
-**Option 2**: Revert on full withdrawal with uncollected fees
+**Option 2: Revert on full withdrawal with uncollected fees**
 ```solidity
-function withdraw(...) public returns (...) {
-    // ... existing code ...
-    
-    if (newLiquidity == 0 && !collectFees) {
-        Position memory p = _loadPosition(id, poolKey, positionId);
-        if (p.fees0() > 0 || p.fees1() > 0) {
-            revert UncollectedFeesOnFullWithdrawal();
-        }
-    }
-    
-    if (collectFees) {
-        Position memory p = _loadPosition(id, poolKey, positionId);
-        (fees0, fees1) = _collectFees(id, poolKey, positionId, p, recipient);
+if (liquidity == totalLiquidity && !withFees) {
+    // Check if there are uncollected fees
+    Position memory p = CORE.getPosition(poolKey, positionId);
+    if (p.fees0() > 0 || p.fees1() > 0) {
+        revert("Cannot withdraw full position without collecting fees");
     }
 }
 ```
 
-**Rationale**: Option 1 is better UX. Users never lose fees unintentionally. Option 2 is safer but requires extra transaction.
+**Option 3: Emit warning event** (Least effective)
+```solidity
+if (liquidity == totalLiquidity && !withFees) {
+    emit FeesLostOnFullWithdrawal(id, poolKey, positionId, fees0, fees1);
+}
+```
+
+**Recommended**: **Option 1** - Prevents user error entirely while maintaining backward compatibility for partial withdrawals.
 
 ---
 
-## [L-03] Unspecific Solidity Pragma
+## [L-02] Unspecific Solidity Pragma
 
 **Severity**: LOW  
 **Source**: Aderyn Static Analysis  
@@ -288,7 +232,7 @@ pragma solidity >=0.8.30 <0.9.0;  // ✅ Prevent major version changes
 
 ---
 
-## [L-04] Unsafe Integer Downcasting
+## [L-03] Unsafe Integer Downcasting
 
 **Severity**: LOW  
 **Source**: Aderyn Static Analysis  
@@ -345,7 +289,7 @@ SafeCast.toUint192(id)
 
 ---
 
-## [L-05] Missing Zero Address Validation
+## [L-04] Missing Zero Address Validation
 
 **Severity**: LOW  
 **Context**: Manual Review
@@ -392,7 +336,7 @@ function mint(address owner) external returns (uint256 id) {
 
 ---
 
-## [L-06] Public Functions Not Used Internally
+## [L-05] Public Functions Not Used Internally
 
 **Severity**: LOW  
 **Source**: Aderyn Static Analysis  
@@ -629,7 +573,7 @@ function updateState(uint256 newValue) external {
 ## [I-04] Third-Party Extensions Can Block Position Withdrawals
 
 **Severity**: INFORMATIONAL  
-**Source**: Phase 7 Extension Analysis  
+**Source**: Extension Analysis  
 **Contracts**: `src/base/BasePositions.sol`, Extension system
 
 ### Description
@@ -783,20 +727,13 @@ Add complete NatSpec documentation to all public/external functions.
 # Summary
 
 This QA report identified:
-- **6 LOW severity findings**: Including fund loss risks and accounting violations
+- **5 LOW severity findings**: Including fund loss risks and accounting violations
 - **5 GAS optimization opportunities**: Potential savings in deployment and runtime
 - **4 INFORMATIONAL findings**: Code quality improvements and user education
 - **3 NON-CRITICAL findings**: Documentation and naming consistency
 
-The most critical LOW findings are:
-1. **L-01**: TokenWrapper self-transfer causing permanent fund loss
-2. **L-02**: Uncollected fee loss on full withdrawal
+The most critical LOW finding:
+- **L-01**: Uncollected fee loss on full withdrawal
 
 The most important INFORMATIONAL finding:
 - **I-04**: Third-party extensions can block withdrawals (user education required)
-
-Implementing the recommended mitigations will improve protocol safety, user experience, and gas efficiency.
-
----
-
-**End of QA Report**

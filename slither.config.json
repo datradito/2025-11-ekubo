@@ -1,0 +1,13 @@
+{
+  "filter_paths": "lib/|src/types/bitmap.sol|src/math/time.sol|src/math/ticks.sol",
+  "solc": "solc-0.8.31",
+  "solc_remaps": [
+    "forge-std/=lib/forge-std/src/",
+    "solady/=lib/solady/src/"
+  ],
+  "detectors_to_exclude": "",
+  "exclude_informational": false,
+  "exclude_low": false,
+  "exclude_medium": false,
+  "exclude_high": false
+}

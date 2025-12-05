@@ -7,7 +7,7 @@ no_match_contract = "SlowTest"
 evm_version = 'osaka'
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
 
-solc = './bin/solc-macos'
+solc = '0.8.31-pre.1'
 optimizer = true
 optimizer_runs = 9999999
 via_ir = true
@@ -20,6 +20,7 @@ runs = 1
 [profile.ci]
 verbosity = 3
 solc = '0.8.31-pre.1'
+evm_version = 'osaka'
 
 # [profile.ci.fuzz]
 # runs = 100000
@@ -30,6 +31,7 @@ solc = '0.8.31-pre.1'
 
 [profile.superfuzz]
 verbosity = 3
+evm_version = 'osaka'
 
 [profile.superfuzz.fuzz]
 runs = 1000000
@@ -44,3 +46,4 @@ verbosity = 0
 gas_limit = "18446744073709551615"
 match_test = "test_all_tick_values"
 match_contract = "SlowTestAllTicksTest"
+evm_version = 'osaka'

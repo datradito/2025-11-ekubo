@@ -7,7 +7,7 @@
 The Oracle extension's `extrapolateSnapshot` and `getExtrapolatedSnapshotsForSortedTimestamps` functions are vulnerable to same-block price manipulation when extrapolating from the most recent snapshot. The vulnerability allows an attacker to manipulate TWAP (Time-Weighted Average Price) calculations by executing a price-manipulating swap and querying the oracle within the same block.
 
 ## Vulnerable Code
-**File**: `src/extensions/Oracle.sol`  
+**File**: `https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/Oracle.sol#L327-L337`  
 **Lines**: 327-337 (extrapolateSnapshotInternal function)
 
 ```solidity
@@ -121,37 +121,30 @@ contract DEXAggregator {
 
 ## Proof of Concept
 
-While I cannot create a full working PoC due to the complexity of mocking the Oracle extension integration, the attack vector is clear:
+See `test/POC_Medium_01_Oracle_TWAP_Manipulation.t.sol` for a complete, runnable demonstration of the vulnerability.
 
-```solidity
-// Pseudo-code attack
-function attack() external {
-    // 1. Flashloan
-    uint256 amount = flashloan.borrow(TOKEN, 1000000e18);
-    
-    // 2. Manipulate price with massive swap
-    core.swap(TOKEN, NATIVE, fee, tickSpacing, oracle, amount, 0, "");
-    // Price is now artificially high
-    
-    // 3. Query oracle IN SAME BLOCK - uses manipulated state!
-    (uint160 spc, int64 tick) = oracle.extrapolateSnapshot(TOKEN, block.timestamp);
-    // tick reflects manipulated price!
-    
-    // 4. Exploit downstream protocol using manipulated TWAP
-    lendingProtocol.borrowAgainstCollateral(TOKEN, myCollateral);
-    // Borrowed more than collateral is actually worth
-    
-    // 5. Reverse swap
-    core.swap(NATIVE, TOKEN, fee, tickSpacing, oracle, amountBack, 0, "");
-    
-    // 6. Repay flashloan
-    flashloan.repay(TOKEN, amount);
-    
-    // 7. Keep ill-gotten borrowed funds
-}
+**Key Test:** `test_SameBlockTWAPManipulation()`
+
+The PoC demonstrates:
+1. Oracle pool setup with initial price at tick 100,000
+2. Time advancement of 1 hour to simulate normal trading
+3. Price manipulation to tick 500,000 via large swap
+4. Query `oracle.extrapolateSnapshot(token, block.timestamp)` in the same block
+5. Verification that the returned tick reflects the manipulated price rather than the time-weighted average
+
+**Expected Output:**
+```
+Safe TWAP tick (from previous block): ~100000
+Price manipulated to tick: 500000
+Vulnerable TWAP tick (current block): ~500000 (reflects manipulation!)
 ```
 
-**Key Evidence**: Line 329 in Oracle.sol explicitly fetches `CORE.poolState(poolId)` which reflects same-block state changes.
+**Key Evidence**: Line 330 in Oracle.sol explicitly fetches `CORE.poolState(poolId)` which reflects same-block state changes.
+
+**Running the PoC:**
+```bash
+forge test --match-contract POC_Medium_01 -vv
+```
 
 ## Recommended Mitigation
 
@@ -225,7 +218,8 @@ Add clear documentation warning integrators:
 
 ## References
 
-- Oracle Extension: `src/extensions/Oracle.sol:327-337`
+- Oracle Extension Vulnerable Code: `https://github.com/code-423n4/2025-11-ekubo/blob/bbc87eb26d73700cf886f1b3f06f8a348d9c6aef/src/extensions/Oracle.sol#L327-L337`
+- Proof of Concept: `test/POC_Medium_01_Oracle_TWAP_Manipulation.t.sol`
 - Vulnerable Functions: `extrapolateSnapshot()`, `getExtrapolatedSnapshotsForSortedTimestamps()`
 - Similar Vulnerabilities: Uniswap V2 TWAP manipulation (2020), Compound price oracle attacks (2020)
 

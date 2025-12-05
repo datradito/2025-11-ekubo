@@ -17,8 +17,32 @@ docs/
 
 # Dotenv file
 .env
+.env*
 
 .codegpt
 
 # Gas snapshot file (snapshots/ directory is tracked instead)
 .gas-snapshot
+.static-analysis-backup/
+
+# Foundry/Solidity additional patterns
+*.log
+*.sol.bin
+*.sol.abi
+lcov.info
+coverage/
+broadcast/
+
+# Static Analysis
+report.md
+report.json
+*.sarif
+.aderyn/
+.slither/
+
+# Universal patterns
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/

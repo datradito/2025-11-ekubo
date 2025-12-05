@@ -1,0 +1,31 @@
+
+------------------------------------------------------------------------------
+# Configuration
+------------------------------------------------------------------------------
+Root - /Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo
+Source - /Users/daniel.a.tradito/Development/Audit/code4rena/2025-11-ekubo/src
+Remappings - [
+    "forge-std/=lib/forge-std/src/",
+    "solady/=lib/solady/src/",
+]
+EVM version - osaka
+------------------------------------------------------------------------------
+# Source Scope
+------------------------------------------------------------------------------
+Include Filepaths Containing - No specific criteria.
+Exclude Filepaths Containing - [
+    "lib/",
+    "src/types/bitmap.sol",
+    "src/math/time.sol",
+    "src/math/ticks.sol",
+]
+Auto Excluding - No Files.
+------------------------------------------------------------------------------
+# Compiling Abstract Syntax Trees
+------------------------------------------------------------------------------
+Compilation Error: [1;31mError (4948)[0m[1;37m: The "clz" instruction is only available for Osaka-compatible VMs (you are currently compiling for "cancun").[0m
+   [34m-->[0m src/math/ticks.sol:118:33:
+[34m    |[0m
+[34m118 |[0m             msbHigh := sub(255, [33mclz[0m(hi))
+[34m    |[0m                                 [1;33m^^^[0m
+
